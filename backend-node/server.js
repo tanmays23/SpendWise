@@ -1,37 +1,21 @@
 
 const express = require("express");
+const prisma = require("./db");
 
 const app = express();
-
 const PORT = 3000;
 
-// Middleware to read incoming JSON data
 app.use(express.json());
 
-// Temporary expense data
-const expenses = [
-    {
-        id: 1,
-        title: "Lunch",
-        amount: 250,
-        category: "Food"
-    },
-    {
-        id: 2,
-        title: "Petrol",
-        amount: 500,
-        category: "Travel"
-    },
-    {
-        id: 3,
-        title: "Movie",
-        amount: 300,
-        category: "Entertainment"
-    }
-];
-
-// Generate unique IDs
-let nextExpenseId = 4;
+// Convert Prisma Decimal amounts into JavaScript numbers
+function formatExpense(expense) {
+    return {
+        id: expense.id,
+        title: expense.title,
+        amount: Number(expense.amount),
+        category: expense.category
+    };
+}
 
 // Welcome route
 app.get("/", (req, res) => {
@@ -39,12 +23,25 @@ app.get("/", (req, res) => {
 });
 
 // Get all expenses
-app.get("/api/expenses", (req, res) => {
-    res.json(expenses);
+app.get("/api/expenses", async (req, res) => {
+    try {
+        const expenses = await prisma.expense.findMany({
+            orderBy: {
+                id: "asc"
+            }
+        });
+
+        res.json(expenses.map(formatExpense));
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({
+            message: "Failed to retrieve expenses"
+        });
+    }
 });
 
 // Get a single expense by ID
-app.get("/api/expenses/:id", (req, res) => {
+app.get("/api/expenses/:id", async (req, res) => {
     const expenseId = Number(req.params.id);
 
     if (!Number.isInteger(expenseId) || expenseId <= 0) {
@@ -53,19 +50,30 @@ app.get("/api/expenses/:id", (req, res) => {
         });
     }
 
-    const expense = expenses.find((item) => item.id === expenseId);
+    try {
+        const expense = await prisma.expense.findUnique({
+            where: {
+                id: expenseId
+            }
+        });
 
-    if (!expense) {
-        return res.status(404).json({
-            message: "Expense not found"
+        if (!expense) {
+            return res.status(404).json({
+                message: "Expense not found"
+            });
+        }
+
+        res.json(formatExpense(expense));
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({
+            message: "Failed to retrieve expense"
         });
     }
-
-    res.json(expense);
 });
 
 // Add a new expense
-app.post("/api/expenses", (req, res) => {
+app.post("/api/expenses", async (req, res) => {
     const { title, amount, category } = req.body;
 
     if (typeof title !== "string" || !title.trim()) {
@@ -90,24 +98,29 @@ app.post("/api/expenses", (req, res) => {
         });
     }
 
-    const newExpense = {
-        id: nextExpenseId,
-        title: title.trim(),
-        amount,
-        category: category.trim()
-    };
+    try {
+        const newExpense = await prisma.expense.create({
+            data: {
+                title: title.trim(),
+                amount,
+                category: category.trim()
+            }
+        });
 
-    expenses.push(newExpense);
-    nextExpenseId++;
-
-    res.status(201).json({
-        message: "Expense added successfully",
-        expense: newExpense
-    });
+        res.status(201).json({
+            message: "Expense added successfully",
+            expense: formatExpense(newExpense)
+        });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({
+            message: "Failed to add expense"
+        });
+    }
 });
 
 // Update an existing expense using PUT
-app.put("/api/expenses/:id", (req, res) => {
+app.put("/api/expenses/:id", async (req, res) => {
     const expenseId = Number(req.params.id);
 
     if (!Number.isInteger(expenseId) || expenseId <= 0) {
@@ -116,24 +129,14 @@ app.put("/api/expenses/:id", (req, res) => {
         });
     }
 
-    const expense = expenses.find((item) => item.id === expenseId);
-
-    if (!expense) {
-        return res.status(404).json({
-            message: "Expense not found"
-        });
-    }
-
     const { title, amount, category } = req.body;
 
-    // Validate title
     if (typeof title !== "string" || !title.trim()) {
         return res.status(400).json({
             message: "Title is required and must be valid text"
         });
     }
 
-    // Validate amount
     if (
         typeof amount !== "number" ||
         !Number.isFinite(amount) ||
@@ -144,27 +147,44 @@ app.put("/api/expenses/:id", (req, res) => {
         });
     }
 
-    // Validate category
     if (typeof category !== "string" || !category.trim()) {
         return res.status(400).json({
             message: "Category is required"
         });
     }
 
-    // Update the expense
-    expense.title = title.trim();
-    expense.amount = amount;
-    expense.category = category.trim();
+    try {
+        const updatedExpense = await prisma.expense.update({
+            where: {
+                id: expenseId
+            },
+            data: {
+                title: title.trim(),
+                amount,
+                category: category.trim()
+            }
+        });
 
-    res.json({
-        message: "Expense updated successfully",
-        expense: expense
-    });
+        res.json({
+            message: "Expense updated successfully",
+            expense: formatExpense(updatedExpense)
+        });
+    } catch (error) {
+        if (error.code === "P2025") {
+            return res.status(404).json({
+                message: "Expense not found"
+            });
+        }
+
+        console.error(error);
+        res.status(500).json({
+            message: "Failed to update expense"
+        });
+    }
 });
 
-
 // Partially update an expense using PATCH
-app.patch("/api/expenses/:id", (req, res) => {
+app.patch("/api/expenses/:id", async (req, res) => {
     const expenseId = Number(req.params.id);
 
     if (!Number.isInteger(expenseId) || expenseId <= 0) {
@@ -173,17 +193,10 @@ app.patch("/api/expenses/:id", (req, res) => {
         });
     }
 
-    const expense = expenses.find((item) => item.id === expenseId);
-
-    if (!expense) {
-        return res.status(404).json({
-            message: "Expense not found"
-        });
-    }
-
     const { title, amount, category } = req.body;
 
-    // Validate title if provided
+    const updateData = {};
+
     if (title !== undefined) {
         if (typeof title !== "string" || !title.trim()) {
             return res.status(400).json({
@@ -191,10 +204,9 @@ app.patch("/api/expenses/:id", (req, res) => {
             });
         }
 
-        expense.title = title.trim();
+        updateData.title = title.trim();
     }
 
-    // Validate amount if provided
     if (amount !== undefined) {
         if (
             typeof amount !== "number" ||
@@ -206,10 +218,9 @@ app.patch("/api/expenses/:id", (req, res) => {
             });
         }
 
-        expense.amount = amount;
+        updateData.amount = amount;
     }
 
-    // Validate category if provided
     if (category !== undefined) {
         if (typeof category !== "string" || !category.trim()) {
             return res.status(400).json({
@@ -217,17 +228,37 @@ app.patch("/api/expenses/:id", (req, res) => {
             });
         }
 
-        expense.category = category.trim();
+        updateData.category = category.trim();
     }
 
-    res.json({
-        message: "Expense partially updated successfully",
-        expense: expense
-    });
+    try {
+        const updatedExpense = await prisma.expense.update({
+            where: {
+                id: expenseId
+            },
+            data: updateData
+        });
+
+        res.json({
+            message: "Expense partially updated successfully",
+            expense: formatExpense(updatedExpense)
+        });
+    } catch (error) {
+        if (error.code === "P2025") {
+            return res.status(404).json({
+                message: "Expense not found"
+            });
+        }
+
+        console.error(error);
+        res.status(500).json({
+            message: "Failed to update expense"
+        });
+    }
 });
 
 // Delete an expense
-app.delete("/api/expenses/:id", (req, res) => {
+app.delete("/api/expenses/:id", async (req, res) => {
     const expenseId = Number(req.params.id);
 
     if (!Number.isInteger(expenseId) || expenseId <= 0) {
@@ -236,22 +267,29 @@ app.delete("/api/expenses/:id", (req, res) => {
         });
     }
 
-    const expenseIndex = expenses.findIndex(
-        (item) => item.id === expenseId
-    );
+    try {
+        const deletedExpense = await prisma.expense.delete({
+            where: {
+                id: expenseId
+            }
+        });
 
-    if (expenseIndex === -1) {
-        return res.status(404).json({
-            message: "Expense not found"
+        res.json({
+            message: "Expense deleted successfully",
+            expense: formatExpense(deletedExpense)
+        });
+    } catch (error) {
+        if (error.code === "P2025") {
+            return res.status(404).json({
+                message: "Expense not found"
+            });
+        }
+
+        console.error(error);
+        res.status(500).json({
+            message: "Failed to delete expense"
         });
     }
-
-    const deletedExpense = expenses.splice(expenseIndex, 1)[0];
-
-    res.json({
-        message: "Expense deleted successfully",
-        expense: deletedExpense
-    });
 });
 
 // Start server
