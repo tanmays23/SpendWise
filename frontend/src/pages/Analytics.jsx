@@ -10,9 +10,7 @@ import {
   Settings,
   CircleHelp,
   Bell,
-  CalendarDays,
   TrendingUp,
-  TrendingDown,
   LockKeyhole,
   LogOut,
   LoaderCircle,
@@ -83,18 +81,6 @@ const formatMonth = (date) =>
     year: "2-digit",
   });
 
-const formatDate = (date) => {
-  const parsed = parseDate(date);
-
-  if (!parsed) return "—";
-
-  return parsed.toLocaleDateString("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-};
-
 const getMonthKey = (date) => {
   const parsed = parseDate(date);
 
@@ -131,12 +117,10 @@ function Sidebar({ onLogout }) {
       icon: Wallet,
       path: "/budgets",
     },
-  
   ];
 
   return (
     <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col border-r border-white/[0.06] bg-[#0D1628] px-5 py-7 lg:flex">
-
       <div className="mb-12 flex items-center gap-3 px-2">
         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#35D6A0] text-[#08131F]">
           <Wallet size={21} strokeWidth={2.5} />
@@ -519,10 +503,7 @@ function Analytics() {
   const [error, setError] = useState("");
   const [period, setPeriod] = useState("6");
 
-  const fetchExpenses = async () => {
-    setLoading(true);
-    setError("");
-
+  const loadExpenses = async () => {
     try {
       const result = await getExpenses();
       setExpenses(result.data || []);
@@ -541,9 +522,47 @@ function Analytics() {
     }
   };
 
+  const fetchExpenses = () => {
+    setLoading(true);
+    setError("");
+    loadExpenses();
+  };
+
   useEffect(() => {
-    fetchExpenses();
-  }, []);
+    let isActive = true;
+
+    const loadInitialExpenses = async () => {
+      try {
+        const result = await getExpenses();
+
+        if (isActive) {
+          setExpenses(result.data || []);
+        }
+      } catch (err) {
+        if (!isActive) return;
+
+        setError(err.message || "Unable to load analytics.");
+
+        if (
+          err.message?.toLowerCase().includes("token") ||
+          err.message?.toLowerCase().includes("unauthorized")
+        ) {
+          localStorage.removeItem("token");
+          navigate("/login", { replace: true });
+        }
+      } finally {
+        if (isActive) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadInitialExpenses();
+
+    return () => {
+      isActive = false;
+    };
+  }, [navigate]);
 
   const handleLogout = () => {
     localStorage.removeItem("token");
@@ -552,11 +571,6 @@ function Analytics() {
 
   const analytics = useMemo(() => {
     const now = new Date();
-    const currentMonthStart = new Date(
-      now.getFullYear(),
-      now.getMonth(),
-      1
-    );
 
     const monthsToShow =
       period === "all" ? null : Number(period);
@@ -703,7 +717,6 @@ function Analytics() {
         </header>
 
         <div className="mx-auto max-w-[1500px] px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
-
           <div className="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
             <div>
               <p className="mb-2 text-sm text-[#35D6A0]">

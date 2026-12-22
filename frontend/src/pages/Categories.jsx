@@ -58,7 +58,14 @@ function Categories() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  const user = JSON.parse(localStorage.getItem("user") || "{}");
+  const user = (() => {
+    try {
+      return JSON.parse(localStorage.getItem("user") || "{}");
+    } catch {
+      return {};
+    }
+  })();
+
   const userInitial = user.name?.charAt(0)?.toUpperCase() || "T";
 
   const fetchCategories = async () => {
@@ -73,8 +80,35 @@ function Categories() {
     }
   };
 
+  // Load categories when the page opens.
   useEffect(() => {
-    fetchCategories();
+    let isActive = true;
+
+    const loadCategories = async () => {
+      try {
+        setError("");
+
+        const result = await apiRequest("/categories");
+
+        if (isActive) {
+          setCategories(result.data || []);
+        }
+      } catch (err) {
+        if (isActive) {
+          setError(err.message || "Unable to load categories.");
+        }
+      } finally {
+        if (isActive) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadCategories();
+
+    return () => {
+      isActive = false;
+    };
   }, []);
 
   const handleSubmit = async (e) => {
@@ -97,17 +131,20 @@ function Categories() {
           method: "PATCH",
           body: JSON.stringify({ name: trimmedName }),
         });
+
         setSuccess("Category updated successfully.");
       } else {
         await apiRequest("/categories", {
           method: "POST",
           body: JSON.stringify({ name: trimmedName }),
         });
+
         setSuccess("Category added successfully.");
       }
 
       setName("");
       setEditingId(null);
+
       await fetchCategories();
     } catch (err) {
       setError(err.message || "Unable to save category.");
@@ -167,14 +204,13 @@ function Categories() {
 
   return (
     <div className="min-h-screen bg-[#080F1E] text-[#F1F5F9]">
-
       {/* Sidebar */}
       <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col border-r border-white/[0.06] bg-[#0D1628] px-5 py-7 lg:flex">
-
         <div className="mb-10 flex items-center gap-2 px-2">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#35D6A0] text-lg font-extrabold text-[#080F1E]">
             S
           </div>
+
           <h1 className="font-heading text-2xl font-extrabold tracking-tight">
             Spend<span className="text-[#35D6A0]">Wise.</span>
           </h1>
@@ -201,6 +237,7 @@ function Categories() {
               >
                 <Icon size={19} />
                 {item.label}
+
                 {active && (
                   <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[#35D6A0]" />
                 )}
@@ -222,14 +259,13 @@ function Categories() {
         </button>
 
         <div className="mt-auto">
-
           <div className="mb-5 rounded-2xl border border-[#35D6A0]/10 bg-gradient-to-br from-[#35D6A0]/10 to-transparent p-4">
             <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-[#35D6A0]/15 text-[#35D6A0]">
               <ChartNoAxesCombined size={19} />
             </div>
-            <p className="text-sm font-bold text-white">
-              Smart insights
-            </p>
+
+            <p className="text-sm font-bold text-white">Smart insights</p>
+
             <p className="mt-1 text-xs leading-relaxed text-slate-400">
               Understand your spending habits and make smarter decisions.
             </p>
@@ -244,9 +280,8 @@ function Categories() {
               <p className="truncate text-sm font-semibold text-white">
                 {user.name || "My Account"}
               </p>
-              <p className="text-xs text-slate-500">
-                Personal workspace
-              </p>
+
+              <p className="text-xs text-slate-500">Personal workspace</p>
             </div>
 
             <button
@@ -262,10 +297,8 @@ function Categories() {
 
       {/* Main content */}
       <main className="min-h-screen lg:ml-64">
-
         {/* Top header */}
         <header className="sticky top-0 z-10 flex h-[76px] items-center justify-between border-b border-white/[0.06] bg-[#080F1E]/90 px-5 backdrop-blur-xl md:px-8">
-
           <div className="flex items-center gap-2 text-sm">
             <span className="text-slate-500">Workspace</span>
             <ChevronRight size={15} className="text-slate-600" />
@@ -276,6 +309,7 @@ function Categories() {
             <div className="hidden items-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-sm text-slate-500 sm:flex">
               <Search size={16} />
               Search
+
               <span className="ml-3 rounded border border-white/10 px-1.5 py-0.5 text-[10px]">
                 Ctrl K
               </span>
@@ -296,10 +330,8 @@ function Categories() {
 
         {/* Page content */}
         <div className="mx-auto max-w-[1500px] px-5 py-8 md:px-8 md:py-10">
-
           {/* Page heading */}
           <div className="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
-
             <div>
               <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-[#35D6A0]">
                 PERSONAL FINANCE
@@ -316,9 +348,7 @@ function Categories() {
               </div>
 
               <div>
-                <p className="text-xs text-slate-400">
-                  Total categories
-                </p>
+                <p className="text-xs text-slate-400">Total categories</p>
                 <p className="text-xl font-bold text-white">
                   {categories.length}
                 </p>
@@ -328,7 +358,6 @@ function Categories() {
 
           {/* Add / Edit category */}
           <section className="mb-9 rounded-2xl border border-white/[0.06] bg-[#121E32] p-5 md:p-7">
-
             <div className="mb-6 flex items-center gap-3">
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#35D6A0]/10 text-[#35D6A0]">
                 {editingId ? <Pencil size={20} /> : <Plus size={21} />}
@@ -362,6 +391,7 @@ function Categories() {
                 ) : (
                   <Check size={18} />
                 )}
+
                 {editingId ? "Save changes" : "Add category"}
               </button>
 
@@ -388,7 +418,6 @@ function Categories() {
 
           {/* Category list */}
           <section>
-
             <div className="mb-5 flex items-center justify-between">
               <h3 className="font-heading text-xl font-bold text-white">
                 Your categories
@@ -406,18 +435,20 @@ function Categories() {
             ) : categories.length === 0 ? (
               <div className="rounded-2xl border border-white/[0.06] bg-[#121E32] p-12 text-center">
                 <Tags size={36} className="mx-auto mb-4 text-slate-500" />
+
                 <p className="font-semibold text-slate-300">
                   No categories found
                 </p>
+
                 <p className="mt-2 text-sm text-slate-500">
                   Add your first category above.
                 </p>
               </div>
             ) : (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-
                 {categories.map((category, index) => {
-                  const Icon = DEFAULT_ICONS[index % DEFAULT_ICONS.length];
+                  const Icon =
+                    DEFAULT_ICONS[index % DEFAULT_ICONS.length];
 
                   return (
                     <div
@@ -454,7 +485,6 @@ function Categories() {
                     </div>
                   );
                 })}
-
               </div>
             )}
           </section>

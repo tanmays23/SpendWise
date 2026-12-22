@@ -238,10 +238,7 @@ function AIInsights() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const fetchInsights = async () => {
-    setLoading(true);
-    setError("");
-
+    const loadInsights = async () => {
     try {
       const result = await getSpendingInsights();
       setInsights(result.data);
@@ -265,10 +262,53 @@ function AIInsights() {
     }
   };
 
-  useEffect(() => {
-    fetchInsights();
-  }, []);
+  const fetchInsights = () => {
+    setLoading(true);
+    setError("");
+    loadInsights();
+  };
 
+    useEffect(() => {
+    let isActive = true;
+
+    const loadInitialInsights = async () => {
+      try {
+        const result = await getSpendingInsights();
+
+        if (isActive) {
+          setInsights(result.data);
+        }
+      } catch (err) {
+        if (!isActive) return;
+
+        const errorMessage = err.message?.toLowerCase() || "";
+
+        if (
+          errorMessage.includes("token") ||
+          errorMessage.includes("unauthorized")
+        ) {
+          localStorage.removeItem("token");
+          navigate("/login", { replace: true });
+          return;
+        }
+
+        setError(
+          "Our AI service is temporarily unavailable. Please try again shortly."
+        );
+      } finally {
+        if (isActive) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadInitialInsights();
+
+    return () => {
+      isActive = false;
+    };
+  }, [navigate]);
+  
   const handleLogout = () => {
     localStorage.removeItem("token");
     navigate("/login", { replace: true });

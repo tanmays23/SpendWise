@@ -50,7 +50,7 @@ const CATEGORIES = [
 ];
 
 const CATEGORY_ICONS = {
-  "Food": Utensils,
+  Food: Utensils,
   "Food & Dining": Utensils,
   Transport: Car,
   Travel: Plane,
@@ -61,16 +61,6 @@ const CATEGORY_ICONS = {
   Entertainment: MoreHorizontal,
   Other: Wallet,
 };
-
-const CATEGORY_COLORS = [
-  "#35D6A0",
-  "#818CF8",
-  "#38BDF8",
-  "#FBBF24",
-  "#F472B6",
-  "#A78BFA",
-  "#FB923C",
-];
 
 const formatCurrency = (amount) =>
   new Intl.NumberFormat("en-IN", {
@@ -390,15 +380,13 @@ function Budgets() {
     amount: "",
   });
 
+  // Manual refresh and post-save/post-delete refresh
   const fetchBudgets = async () => {
     setLoading(true);
     setError("");
 
     try {
-      const result = await apiRequest(
-        `/budgets?month=${month}`
-      );
-
+      const result = await apiRequest(`/budgets?month=${month}`);
       setBudgets(result.data?.budgets || []);
     } catch (err) {
       setError(err.message || "Unable to load budgets.");
@@ -415,9 +403,42 @@ function Budgets() {
     }
   };
 
+  // Initial load and month changes
   useEffect(() => {
-    fetchBudgets();
-  }, [month]);
+    let isActive = true;
+
+    const loadInitialBudgets = async () => {
+      try {
+        const result = await apiRequest(`/budgets?month=${month}`);
+
+        if (isActive) {
+          setBudgets(result.data?.budgets || []);
+        }
+      } catch (err) {
+        if (!isActive) return;
+
+        setError(err.message || "Unable to load budgets.");
+
+        if (
+          err.message?.toLowerCase().includes("token") ||
+          err.message?.toLowerCase().includes("unauthorized")
+        ) {
+          localStorage.removeItem("token");
+          navigate("/login", { replace: true });
+        }
+      } finally {
+        if (isActive) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadInitialBudgets();
+
+    return () => {
+      isActive = false;
+    };
+  }, [month, navigate]);
 
   const handleLogout = () => {
     localStorage.removeItem("token");
@@ -478,13 +499,10 @@ function Budgets() {
 
     try {
       if (editingBudget) {
-        await apiRequest(
-          `/budgets/${editingBudget.id}`,
-          {
-            method: "PATCH",
-            body: JSON.stringify({ amount }),
-          }
-        );
+        await apiRequest(`/budgets/${editingBudget.id}`, {
+          method: "PATCH",
+          body: JSON.stringify({ amount }),
+        });
 
         setSuccess("Budget updated successfully.");
       } else {
@@ -712,9 +730,7 @@ function Budgets() {
 
                 <MetricCard
                   title="Remaining budget"
-                  value={formatCurrency(
-                    Math.abs(summary.remaining)
-                  )}
+                  value={formatCurrency(Math.abs(summary.remaining))}
                   icon={
                     summary.remaining < 0
                       ? TrendingUp
@@ -776,10 +792,7 @@ function Budgets() {
                             : "bg-[#35D6A0]"
                       }`}
                       style={{
-                        width: `${Math.min(
-                          summary.percentage,
-                          100
-                        )}%`,
+                        width: `${Math.min(summary.percentage, 100)}%`,
                       }}
                     />
                   </div>

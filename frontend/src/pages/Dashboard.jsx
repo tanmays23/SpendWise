@@ -668,8 +668,50 @@ function Dashboard() {
   };
 
   useEffect(() => {
-    refreshDashboard();
-  }, []);
+  let isActive = true;
+
+  const loadDashboard = async () => {
+    try {
+      const [dashboardResult, budgetResult] = await Promise.all([
+        getDashboard(),
+        apiRequest("/budgets"),
+      ]);
+
+      if (!isActive) return;
+
+      setDashboard(dashboardResult.data);
+
+      const budgets = budgetResult.data?.budgets || [];
+      const overall = budgets.find(
+        (budget) => budget.category === "Overall"
+      );
+
+      setOverallBudget(overall || null);
+    } catch (err) {
+      if (!isActive) return;
+
+      setError(err.message || "Unable to load dashboard data.");
+
+      if (
+        err.message?.toLowerCase().includes("token") ||
+        err.message?.toLowerCase().includes("unauthorized")
+      ) {
+        localStorage.removeItem("token");
+        navigate("/login", { replace: true });
+      }
+    } finally {
+      if (isActive) {
+        setLoading(false);
+      }
+    }
+  };
+
+  loadDashboard();
+
+  return () => {
+    isActive = false;
+  };
+}, [navigate]);
 
   const handleLogout = () => {
     localStorage.removeItem("token");

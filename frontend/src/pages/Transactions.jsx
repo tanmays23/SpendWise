@@ -155,9 +155,72 @@ function Transactions() {
   }
 
   useEffect(() => {
-    fetchExpenses();
-    fetchCategories();
-  }, []);
+  let isActive = true;
+
+  const loadInitialData = async () => {
+    // Load expenses
+    try {
+      const result = await getExpenses();
+
+      if (isActive) {
+        setExpenses(result.data || []);
+        setError("");
+      }
+    } catch (err) {
+      if (isActive) {
+        setError(err.message || "Unable to retrieve expenses.");
+      }
+    } finally {
+      if (isActive) {
+        setLoading(false);
+      }
+    }
+
+    // Load categories
+    try {
+      const result = await apiRequest("/categories");
+      const savedCategories = result.data || [];
+
+      if (isActive) {
+        setCategories(savedCategories);
+
+        const defaultCategory =
+          savedCategories.find(
+            (category) => category.name === "Food"
+          )?.name || savedCategories[0]?.name || "";
+
+        setFormData((previous) => ({
+          ...previous,
+          category:
+            previous.category &&
+            savedCategories.some(
+              (category) => category.name === previous.category
+            )
+              ? previous.category
+              : defaultCategory,
+        }));
+
+        setCategoryError("");
+      }
+    } catch (err) {
+      if (isActive) {
+        setCategoryError(
+          err.message || "Unable to load saved categories."
+        );
+      }
+    } finally {
+      if (isActive) {
+        setCategoriesLoading(false);
+      }
+    }
+  };
+
+  loadInitialData();
+
+  return () => {
+    isActive = false;
+  };
+}, []);
 
   function handleChange(event) {
     const { name, value } = event.target;
