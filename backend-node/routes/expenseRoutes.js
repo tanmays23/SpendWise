@@ -15,11 +15,17 @@ const {
     getDashboard
 } = require("../controllers/dashboardController");
 
+const {
+    getSpendingInsights
+} = require("../controllers/insightsController");
+
 const router = express.Router();
 
-// Dashboard route — keep this before /:id
+// Dashboard and AI insights must come before /:id
 router.get("/dashboard", getDashboard);
+router.get("/insights", getSpendingInsights);
 
+// Expense CRUD
 router.get("/", getAllExpenses);
 router.get("/:id", getExpenseById);
 

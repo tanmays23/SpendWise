@@ -1,8 +1,11 @@
 
 const express = require("express");
+const cors = require("cors");
 
 const authRoutes = require("./routes/authRoutes");
 const expenseRoutes = require("./routes/expenseRoutes");
+const budgetRoutes = require("./routes/budgetRoutes");
+const categoryRoutes = require("./routes/categoryRoutes");
 
 const authMiddleware = require("./middleware/authMiddleware");
 const errorMiddleware = require("./middleware/errorMiddleware");
@@ -11,25 +14,30 @@ const notFoundMiddleware = require("./middleware/notFoundMiddleware");
 const app = express();
 const PORT = 3000;
 
-// Parse incoming JSON requests
+// Middleware
+app.use(cors({
+    origin: "http://localhost:5173"
+}));
+
 app.use(express.json());
 
-// Authentication routes
+// Public routes
 app.use("/api/auth", authRoutes);
 
-// Protected expense routes
+// Protected routes
 app.use("/api/expenses", authMiddleware, expenseRoutes);
+app.use("/api/budgets", authMiddleware, budgetRoutes);
+app.use("/api/categories", authMiddleware, categoryRoutes);
 
 // Welcome route
 app.get("/", (req, res) => {
     res.send("Welcome to SpendWise API!");
 });
 
-
-// Handle routes that do not exist
+// Handle unknown routes
 app.use(notFoundMiddleware);
 
-// Centralized error handling middleware
+// Global error handler
 app.use(errorMiddleware);
 
 // Start server

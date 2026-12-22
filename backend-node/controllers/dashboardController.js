@@ -2,17 +2,32 @@
 const prisma = require("../db");
 const asyncHandler = require("../middleware/asyncHandler");
 
-// Get the UTC timestamp for midnight IST on the first day of a month
+// Get the UTC timestamp corresponding to midnight IST
+// on the first day of a month.
 function getISTMonthStart(year, monthIndex) {
     return new Date(
         Date.UTC(year, monthIndex, 1) - (5 * 60 + 30) * 60 * 1000
     );
 }
 
+function formatExpense(expense) {
+    return {
+        id: expense.id,
+        title: expense.title,
+        amount: Number(expense.amount),
+        category: expense.category,
+        expenseDate: new Intl.DateTimeFormat("en-CA", {
+            timeZone: "Asia/Kolkata",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit"
+        }).format(expense.expenseDate)
+    };
+}
+
 // GET /api/expenses/dashboard
 const getDashboard = asyncHandler(async (req, res) => {
-
-    // Get the current year and month in India timezone
+    // Determine the current calendar month in India
     const now = new Date();
 
     const istDate = new Intl.DateTimeFormat("en-CA", {
@@ -21,15 +36,20 @@ const getDashboard = asyncHandler(async (req, res) => {
         month: "2-digit"
     }).formatToParts(now);
 
-    const year = Number(istDate.find(part => part.type === "year").value);
-    const month = Number(istDate.find(part => part.type === "month").value) - 1;
+    const year = Number(
+        istDate.find(part => part.type === "year").value
+    );
 
-    // Calculate current and previous month boundaries
+    const month = Number(
+        istDate.find(part => part.type === "month").value
+    ) - 1;
+
+    // Calculate month boundaries using IST
     const currentMonthStart = getISTMonthStart(year, month);
     const nextMonthStart = getISTMonthStart(year, month + 1);
     const previousMonthStart = getISTMonthStart(year, month - 1);
 
-    // Calculate total spending and transaction count (all time)
+    // All-time spending and transaction count
     const summary = await prisma.expense.aggregate({
         where: {
             userId: req.user.userId
@@ -45,11 +65,11 @@ const getDashboard = asyncHandler(async (req, res) => {
     const totalSpent = Number(summary._sum.amount || 0);
     const transactionCount = summary._count.id;
 
-    // Calculate current month's spending
+    // Current month's spending using expenseDate
     const currentMonthSummary = await prisma.expense.aggregate({
         where: {
             userId: req.user.userId,
-            createdAt: {
+            expenseDate: {
                 gte: currentMonthStart,
                 lt: nextMonthStart
             }
@@ -59,11 +79,11 @@ const getDashboard = asyncHandler(async (req, res) => {
         }
     });
 
-    // Calculate previous month's spending
+    // Previous month's spending using expenseDate
     const previousMonthSummary = await prisma.expense.aggregate({
         where: {
             userId: req.user.userId,
-            createdAt: {
+            expenseDate: {
                 gte: previousMonthStart,
                 lt: currentMonthStart
             }
@@ -73,23 +93,110 @@ const getDashboard = asyncHandler(async (req, res) => {
         }
     });
 
-    const currentMonthSpent = Number(currentMonthSummary._sum.amount || 0);
-    const previousMonthSpent = Number(previousMonthSummary._sum.amount || 0);
+    const currentMonthSpent = Number(
+        currentMonthSummary._sum.amount || 0
+    );
 
-    // Calculate month-over-month spending change
+    const previousMonthSpent = Number(
+        previousMonthSummary._sum.amount || 0
+    );
+
+    // Calculate month-over-month percentage change
     let monthOverMonthChange = null;
 
     if (previousMonthSpent > 0) {
         monthOverMonthChange = Number(
             (
-                ((currentMonthSpent - previousMonthSpent) / previousMonthSpent) * 100
+                ((currentMonthSpent - previousMonthSpent) /
+                    previousMonthSpent) * 100
             ).toFixed(2)
         );
     } else if (currentMonthSpent === 0) {
         monthOverMonthChange = 0;
     }
 
-    // Calculate spending category-wise (all time)
+    // Six-month spending trend
+    const sixMonthsAgo = new Date(
+        Date.UTC(year, month - 5, 1)
+    );
+
+    const sixMonthStart = getISTMonthStart(
+        sixMonthsAgo.getUTCFullYear(),
+        sixMonthsAgo.getUTCMonth()
+    );
+
+    const trendExpenses = await prisma.expense.findMany({
+        where: {
+            userId: req.user.userId,
+            expenseDate: {
+                gte: sixMonthStart,
+                lt: nextMonthStart
+            }
+        },
+        select: {
+            amount: true,
+            expenseDate: true
+        }
+    });
+
+    // Create six month entries, including months with zero spending
+    const monthlyTotals = new Map();
+
+    for (let i = 0; i < 6; i++) {
+        const date = new Date(
+            Date.UTC(year, month - 5 + i, 1, 12)
+        );
+
+        const monthYear = date.getUTCFullYear();
+        const monthNumber = String(
+            date.getUTCMonth() + 1
+        ).padStart(2, "0");
+
+        const monthKey = `${monthYear}-${monthNumber}`;
+
+        const monthLabel = new Intl.DateTimeFormat("en-IN", {
+            month: "short"
+        }).format(date);
+
+        monthlyTotals.set(monthKey, {
+            month: monthLabel,
+            monthKey,
+            amount: 0
+        });
+    }
+
+    // Add each expense to its corresponding IST calendar month
+    for (const expense of trendExpenses) {
+        const expenseParts = new Intl.DateTimeFormat("en-CA", {
+            timeZone: "Asia/Kolkata",
+            year: "numeric",
+            month: "2-digit"
+        }).formatToParts(expense.expenseDate);
+
+        const expenseYear = expenseParts.find(
+            part => part.type === "year"
+        ).value;
+
+        const expenseMonth = expenseParts.find(
+            part => part.type === "month"
+        ).value;
+
+        const monthKey = `${expenseYear}-${expenseMonth}`;
+
+        if (monthlyTotals.has(monthKey)) {
+            const monthData = monthlyTotals.get(monthKey);
+            monthData.amount += Number(expense.amount);
+        }
+    }
+
+    const monthlyTrend = Array.from(monthlyTotals.values()).map(
+        item => ({
+            ...item,
+            amount: Number(item.amount.toFixed(2))
+        })
+    );
+
+    // All-time category breakdown
     const categoryData = await prisma.expense.groupBy({
         by: ["category"],
         where: {
@@ -105,27 +212,33 @@ const getDashboard = asyncHandler(async (req, res) => {
         }
     });
 
-    const categoryBreakdown = categoryData.map((item) => ({
+    const categoryBreakdown = categoryData.map(item => ({
         category: item.category,
         total: Number(item._sum.amount || 0)
     }));
 
-    // Fetch the five most recent transactions
+    // Five most recent expenses by actual expense date
     const recentExpenses = await prisma.expense.findMany({
         where: {
             userId: req.user.userId
         },
-        orderBy: {
-            createdAt: "desc"
-        },
+        orderBy: [
+            {
+                expenseDate: "desc"
+            },
+            {
+                createdAt: "desc"
+            }
+        ],
         take: 5
     });
 
-    const recentTransactions = recentExpenses.map((expense) => ({
+    const recentTransactions = recentExpenses.map(expense => ({
         ...formatExpense(expense),
         createdAt: expense.createdAt
     }));
 
+    // Send dashboard response
     res.status(200).json({
         success: true,
         message: "Dashboard retrieved successfully",
@@ -135,21 +248,12 @@ const getDashboard = asyncHandler(async (req, res) => {
             currentMonthSpent,
             previousMonthSpent,
             monthOverMonthChange,
+            monthlyTrend,
             categoryBreakdown,
             recentTransactions
         }
     });
 });
-
-// Format expense data
-function formatExpense(expense) {
-    return {
-        id: expense.id,
-        title: expense.title,
-        amount: Number(expense.amount),
-        category: expense.category
-    };
-}
 
 module.exports = {
     getDashboard

@@ -1,14 +1,14 @@
 
 function validateExpense({ partial = false } = {}) {
     return function (req, res, next) {
-        const { title, amount, category } = req.body || {};
+        const { title, amount, category, date } = req.body || {};
 
-        // PATCH must contain at least one field
         if (
             partial &&
             title === undefined &&
             amount === undefined &&
-            category === undefined
+            category === undefined &&
+            date === undefined
         ) {
             return res.status(400).json({
                 success: false,
@@ -16,7 +16,6 @@ function validateExpense({ partial = false } = {}) {
             });
         }
 
-        // Validate title
         if (
             (!partial || title !== undefined) &&
             (typeof title !== "string" || !title.trim())
@@ -27,7 +26,6 @@ function validateExpense({ partial = false } = {}) {
             });
         }
 
-        // Validate amount
         if (
             (!partial || amount !== undefined) &&
             (
@@ -42,7 +40,6 @@ function validateExpense({ partial = false } = {}) {
             });
         }
 
-        // Validate category
         if (
             (!partial || category !== undefined) &&
             (typeof category !== "string" || !category.trim())
@@ -53,8 +50,32 @@ function validateExpense({ partial = false } = {}) {
             });
         }
 
+        if (date !== undefined) {
+            if (
+                typeof date !== "string" ||
+                !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+                !isValidDate(date)
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Please provide a valid expense date (YYYY-MM-DD)"
+                });
+            }
+        }
+
         next();
     };
+}
+
+function isValidDate(date) {
+    const [year, month, day] = date.split("-").map(Number);
+    const parsed = new Date(Date.UTC(year, month - 1, day));
+
+    return (
+        parsed.getUTCFullYear() === year &&
+        parsed.getUTCMonth() === month - 1 &&
+        parsed.getUTCDate() === day
+    );
 }
 
 module.exports = validateExpense;

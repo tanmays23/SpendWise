@@ -3,15 +3,19 @@ const express = require("express");
 
 const {
     registerUser,
-    loginUser
+    loginUser,
+    changePassword
 } = require("../controllers/authController");
+
+const authMiddleware = require("../middleware/authMiddleware");
 
 const router = express.Router();
 
-// Register a new user
+// Public routes
 router.post("/register", registerUser);
-
-// Login an existing user
 router.post("/login", loginUser);
+
+// Protected routes
+router.patch("/password", authMiddleware, changePassword);
 
 module.exports = router;
