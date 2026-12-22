@@ -22,7 +22,6 @@ import {
   CalendarDays,
   TrendingUp,
   Sparkles,
-  LockKeyhole,
   LogOut,
   LoaderCircle,
   RefreshCw,
@@ -102,42 +101,43 @@ function Sidebar({ onLogout }) {
   const location = useLocation();
 
   const navigation = [
-  {
-    label: "Overview",
-    icon: LayoutDashboard,
-    path: "/",
-  },
-  {
-    label: "Transactions",
-    icon: ArrowLeftRight,
-    path: "/transactions",
-  },
-  {
-    label: "Analytics",
-    icon: ChartNoAxesCombined,
-    path: "/analytics",
-  },
-  {
-    label: "AI Insights",
-    icon: BrainCircuit,
-    path: "/ai-insights",
-  },
-  {
-    label: "Budgets",
-    icon: Wallet,
-    path: "/budgets",
-  },
-  {
-    label: "Categories",
-    icon: Tags,
-    path: "/categories",
-  },
-
+    {
+      label: "Overview",
+      icon: LayoutDashboard,
+      path: "/",
+    },
+    {
+      label: "Transactions",
+      icon: ArrowLeftRight,
+      path: "/transactions",
+    },
+    {
+      label: "Analytics",
+      icon: ChartNoAxesCombined,
+      path: "/analytics",
+    },
+    {
+      label: "AI Insights",
+      icon: BrainCircuit,
+      path: "/ai-insights",
+    },
+    {
+      label: "Budgets",
+      icon: Wallet,
+      path: "/budgets",
+    },
+    {
+      label: "Categories",
+      icon: Tags,
+      path: "/categories",
+    },
   ];
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col border-r border-white/[0.06] bg-[#0D1628] px-5 py-7 lg:flex">
-      <div className="mb-12 flex items-center gap-3 px-2">
+    <aside className="fixed top-0 bottom-0 left-0 z-20 hidden h-screen w-64 flex-col border-r border-white/[0.06] bg-[#0D1628] px-5 py-6 lg:flex">
+
+      {/* Fixed Logo */}
+      <div className="mb-8 flex shrink-0 items-center gap-3 px-2">
         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#35D6A0] text-[#08131F]">
           <Wallet size={21} strokeWidth={2.5} />
         </div>
@@ -153,95 +153,109 @@ function Sidebar({ onLogout }) {
         </div>
       </div>
 
-      <p className="mb-4 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
-        Workspace
-      </p>
+      {/* Scrollable Navigation */}
+      <div
+  className="flex-1 min-h-0 h-0 overflow-y-scroll overscroll-y-contain pr-2"
+  style={{ scrollbarWidth: "thin", scrollbarColor: "#475569 transparent" }}
+>
 
-      <nav className="space-y-1">
-        {navigation.map((item) => {
-          const Icon = item.icon;
-          const active = location.pathname === item.path;
-
-          return (
-            <button
-              key={item.label}
-              onClick={() => navigate(item.path)}
-              className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition ${
-                active
-                  ? "bg-[#35D6A0]/10 text-[#35D6A0]"
-                  : "text-slate-400 hover:bg-white/[0.04] hover:text-white"
-              }`}
-            >
-              <Icon size={19} />
-
-              {item.label}
-
-              {active && (
-                <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[#35D6A0]" />
-              )}
-            </button>
-          );
-        })}
-      </nav>
-
-      <div className="mt-10">
         <p className="mb-4 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
-          Preferences
+          Workspace
         </p>
 
-        <button
-          onClick={() => navigate("/change-password")}
-          className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-400 transition hover:bg-white/[0.04] hover:text-white"
-        >
-          <Settings size={19} />
-          Settings
-          <LockKeyhole size={14} className="ml-auto" />
-        </button>
+        <nav className="space-y-1">
+          {navigation.map((item) => {
+            const Icon = item.icon;
+            const active = location.pathname === item.path;
 
-        <button
-          disabled
-          className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-400 opacity-50"
-        >
-          <CircleHelp size={19} />
-          Help & Support
-        </button>
-      </div>
+            return (
+              <button
+                key={item.label}
+                onClick={() => navigate(item.path)}
+                className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition ${
+                  active
+                    ? "bg-[#35D6A0]/10 text-[#35D6A0]"
+                    : "text-slate-400 hover:bg-white/[0.04] hover:text-white"
+                }`}
+              >
+                <Icon size={19} />
 
-      <div className="mt-auto rounded-2xl border border-[#35D6A0]/15 bg-gradient-to-br from-[#35D6A0]/10 to-transparent p-4">
-        <div className="mb-3 flex items-center gap-2 text-[#35D6A0]">
-          <Sparkles size={17} />
-          <span className="text-xs font-semibold">
-            Smart insights
-          </span>
-        </div>
+                {item.label}
 
-        <p className="text-sm font-medium leading-6 text-slate-200">
-          Understand your spending habits and make smarter decisions.
-        </p>
-      </div>
+                {active && (
+                  <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[#35D6A0]" />
+                )}
+              </button>
+            );
+          })}
+        </nav>
 
-      <div className="mt-6 flex items-center gap-3 border-t border-white/[0.06] pt-5">
-        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-700 font-semibold text-white">
-          T
-        </div>
-
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-white">
-            My Account
+        {/* Preferences */}
+        <div className="mt-8 pb-4">
+          <p className="mb-4 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
+            Preferences
           </p>
 
-          <p className="text-xs text-slate-500">
-            Personal workspace
+          <button
+  onClick={() => navigate("/settings")}
+  className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-400 transition hover:bg-white/[0.04] hover:text-white"
+>
+  <Settings size={19} />
+  Settings
+  <ChevronRight size={14} className="ml-auto" />
+</button>
+          <button
+            disabled
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-400 opacity-50"
+          >
+            <CircleHelp size={19} />
+            Help & Support
+          </button>
+        </div>
+      </div>
+
+      {/* Fixed Bottom Section */}
+      <div className="mt-4 shrink-0">
+
+        {/* Smart Insights */}
+        <div className="rounded-2xl border border-[#35D6A0]/15 bg-gradient-to-br from-[#35D6A0]/10 to-transparent p-4">
+          <div className="mb-3 flex items-center gap-2 text-[#35D6A0]">
+            <Sparkles size={17} />
+
+            <span className="text-xs font-semibold">
+              Smart insights
+            </span>
+          </div>
+
+          <p className="text-sm font-medium leading-6 text-slate-200">
+            Understand your spending habits and make smarter decisions.
           </p>
         </div>
 
-        <button
-          onClick={onLogout}
-          title="Logout"
-          className="rounded-lg p-2 text-slate-500 transition hover:bg-white/[0.05] hover:text-red-400"
-        >
-          <LogOut size={18} />
-        </button>
+        {/* Account and Logout */}
+        <div className="mt-5 flex items-center gap-3 border-t border-white/[0.06] pt-5">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-700 font-semibold text-white">
+            T
+          </div>
+
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold text-white">
+              My Account
+            </p>
+
+            <p className="text-xs text-slate-500">
+              Personal workspace
+            </p>
+          </div>
+
+          <button
+            onClick={onLogout}
+            title="Logout"
+            className="rounded-lg p-2 text-slate-500 transition hover:bg-white/[0.05] hover:text-red-400"
+          >
+            <LogOut size={18} />
+          </button>
+        </div>
       </div>
     </aside>
   );
@@ -734,6 +748,7 @@ function Dashboard() {
       <Sidebar onLogout={handleLogout} />
 
       <main className="min-h-screen lg:ml-64">
+
         {/* Header */}
         <header className="sticky top-0 z-10 flex h-[76px] items-center justify-between border-b border-white/[0.06] bg-[#080F1E]/90 px-5 backdrop-blur-xl sm:px-8 lg:px-10">
           <div>
@@ -770,6 +785,7 @@ function Dashboard() {
 
         {/* Dashboard content */}
         <div className="mx-auto max-w-[1500px] px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
+
           {/* Welcome section */}
           <div className="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
             <div>

@@ -19,6 +19,7 @@ const Analytics = lazy(() => import("./pages/Analytics"));
 const Budgets = lazy(() => import("./pages/Budgets"));
 const Categories = lazy(() => import("./pages/Categories"));
 const AIInsights = lazy(() => import("./pages/AIInsights"));
+const SettingsPage = lazy(() => import("./pages/SettingsPage"));
 
 function App() {
   return (
@@ -41,6 +42,7 @@ function App() {
             <Route path="/ai-insights" element={<AIInsights />} />
             <Route path="/budgets" element={<Budgets />} />
             <Route path="/categories" element={<Categories />} />
+            <Route path="/settings" element={<SettingsPage />} />
             <Route path="/change-password" element={<ChangePassword />} />
           </Route>
 
