@@ -1,7 +1,6 @@
 
 const API_BASE_URL = "http://localhost:3000/api";
 
-// Generic API request handler
 export async function apiRequest(endpoint, options = {}) {
   const token = localStorage.getItem("token");
 
@@ -9,7 +8,9 @@ export async function apiRequest(endpoint, options = {}) {
     ...options,
     headers: {
       "Content-Type": "application/json",
-      ...(token && { Authorization: `Bearer ${token}` }),
+      ...(token && {
+        Authorization: `Bearer ${token}`,
+      }),
       ...options.headers,
     },
   });
@@ -23,22 +24,42 @@ export async function apiRequest(endpoint, options = {}) {
   return result;
 }
 
-// Get dashboard data
+// Dashboard
 export async function getDashboard() {
   return apiRequest("/expenses/dashboard");
 }
 
-// Get all expenses
+// Expenses
 export async function getExpenses() {
   return apiRequest("/expenses");
 }
 
-// Get a single expense
 export async function getExpenseById(id) {
   return apiRequest(`/expenses/${id}`);
 }
 
-// Get AI-powered spending insights
+// AI Insights
 export async function getSpendingInsights() {
   return apiRequest("/expenses/insights");
+}
+
+// AI Assistant: send a message
+export async function sendChatMessage(threadId, message) {
+  return apiRequest("/chat", {
+    method: "POST",
+    body: JSON.stringify({
+      threadId,
+      message,
+    }),
+  });
+}
+
+// AI Assistant: retrieve saved conversations
+export async function getChatThreads() {
+  return apiRequest("/chat/threads");
+}
+
+// AI Assistant: retrieve messages from a conversation
+export async function getChatHistory(threadId) {
+  return apiRequest(`/chat/${encodeURIComponent(threadId)}`);
 }

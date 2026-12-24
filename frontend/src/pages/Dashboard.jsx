@@ -7,6 +7,7 @@ import {
   ArrowLeftRight,
   ChartNoAxesCombined,
   BrainCircuit,
+  MessageCircle,
   Wallet,
   Tags,
   Settings,
@@ -120,6 +121,12 @@ function Sidebar({ onLogout }) {
       label: "AI Insights",
       icon: BrainCircuit,
       path: "/ai-insights",
+    },
+
+    {
+      label: "AI Assistant",
+      icon: MessageCircle,
+      path: "/ai-chat",
     },
     {
       label: "Budgets",

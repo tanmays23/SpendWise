@@ -1,16 +1,35 @@
 
 import os
+from pathlib import Path
 
 from dotenv import load_dotenv
 from groq import Groq
+from langchain_groq import ChatGroq
 
-# Load environment variables from the ai-service/.env file
-load_dotenv()
 
-api_key = os.getenv("GROQ_API_KEY")
+# Load the AI service environment variables.
+ENV_FILE = Path(__file__).resolve().parent.parent / ".env"
+load_dotenv(dotenv_path=ENV_FILE, override=False)
 
-if not api_key:
-    raise ValueError("GROQ_API_KEY is missing from the .env file")
 
-# Create the Groq client
-client = Groq(api_key=api_key)
+# Read Groq configuration.
+API_KEY = os.getenv("GROQ_API_KEY")
+MODEL_NAME = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
+
+if not API_KEY:
+    raise ValueError(
+        "GROQ_API_KEY is missing from ai-service/.env"
+    )
+
+
+# Existing Groq client.
+# Kept temporarily for the existing AI Insights implementation.
+client = Groq(api_key=API_KEY)
+
+
+# LangChain model.
+# This will power categorisation, insights and the chat agent.
+chat_model = ChatGroq(
+    model=MODEL_NAME,
+    temperature=0.2,
+)

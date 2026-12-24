@@ -1,7 +1,7 @@
 
 const express = require("express");
 const cors = require("cors");
-
+const chatRoutes = require("./routes/chatRoutes");
 const authRoutes = require("./routes/authRoutes");
 const expenseRoutes = require("./routes/expenseRoutes");
 const budgetRoutes = require("./routes/budgetRoutes");
@@ -35,7 +35,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/expenses", authMiddleware, expenseRoutes);
 app.use("/api/budgets", authMiddleware, budgetRoutes);
 app.use("/api/categories", authMiddleware, categoryRoutes);
-
+app.use("/api/chat", authMiddleware, chatRoutes);
 // Welcome route
 app.get("/", (req, res) => {
     res.send("Welcome to SpendWise API!");
