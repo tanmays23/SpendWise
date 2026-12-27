@@ -12,10 +12,12 @@ model User {
   name         String
   email        String     @unique
   passwordHash String
+  tokenVersion Int        @default(0)
   expenses     Expense[]
   budgets      Budget[]
   categories   Category[]
   chatMessages ChatMessage[]
+  passwordResetTokens PasswordResetToken[]
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
 }
@@ -71,4 +73,17 @@ model ChatMessage {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, threadId, createdAt])
+}
+
+model PasswordResetToken {
+  id        Int      @id @default(autoincrement())
+  tokenHash String   @unique
+  userId    Int
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }

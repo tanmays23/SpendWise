@@ -60,7 +60,6 @@ function Login() {
         }),
       });
 
-      // Save authentication token and user details
       localStorage.setItem("token", result.token);
       localStorage.setItem("user", JSON.stringify(result.user));
 
@@ -211,6 +210,15 @@ function Login() {
                       <Eye size={19} />
                     )}
                   </button>
+                </div>
+
+                <div className="mt-3 flex justify-end">
+                  <Link
+                    to="/forgot-password"
+                    className="text-sm font-semibold text-[#35D6A0] transition hover:text-[#45E6B0]"
+                  >
+                    Forgot password?
+                  </Link>
                 </div>
               </div>
 
