@@ -13,6 +13,7 @@ model User {
   email        String     @unique
   passwordHash String
   tokenVersion Int        @default(0)
+  passwordResetRequestedAt DateTime?
   expenses     Expense[]
   budgets      Budget[]
   categories   Category[]

@@ -226,6 +226,7 @@ const changePassword = asyncHandler(async (req, res) => {
 });
 
 // Request a password-reset email
+
 const requestPasswordReset = asyncHandler(async (req, res) => {
     const { email } = req.body;
 
@@ -248,6 +249,39 @@ const requestPasswordReset = asyncHandler(async (req, res) => {
 
     // Do not reveal whether an account exists.
     if (!user) {
+        return res.status(200).json(genericResponse);
+    }
+
+    const frontendUrl = process.env.FRONTEND_URL;
+
+    if (!frontendUrl) {
+        console.error("FRONTEND_URL is not configured.");
+        return res.status(200).json(genericResponse);
+    }
+
+    // Enforce a 5-minute cooldown atomically.
+    const now = new Date();
+    const cooldownCutoff = new Date(now.getTime() - 5 * 60 * 1000);
+
+    const cooldownClaim = await prisma.user.updateMany({
+        where: {
+            id: user.id,
+            OR: [
+                { passwordResetRequestedAt: null },
+                {
+                    passwordResetRequestedAt: {
+                        lt: cooldownCutoff
+                    }
+                }
+            ]
+        },
+        data: {
+            passwordResetRequestedAt: now
+        }
+    });
+
+    // A recent reset request already exists.
+    if (cooldownClaim.count !== 1) {
         return res.status(200).json(genericResponse);
     }
 
@@ -278,13 +312,6 @@ const requestPasswordReset = asyncHandler(async (req, res) => {
             expiresAt
         }
     });
-
-    const frontendUrl = process.env.FRONTEND_URL;
-
-    if (!frontendUrl) {
-        console.error("FRONTEND_URL is not configured.");
-        return res.status(200).json(genericResponse);
-    }
 
     const resetUrl =
         `${frontendUrl.replace(/\/+$/, "")}/reset-password?token=${rawToken}`;
