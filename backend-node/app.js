@@ -13,6 +13,8 @@ const errorMiddleware = require("./middleware/errorMiddleware");
 const notFoundMiddleware = require("./middleware/notFoundMiddleware");
 
 const app = express();
+// Trust the first reverse proxy used by Render.
+app.set("trust proxy", 1);
 
 // CORS configuration
 const allowedOrigins = (

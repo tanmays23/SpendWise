@@ -1,0 +1,35 @@
+﻿services:
+  backend:
+    build:
+      context: ./backend-node
+      dockerfile: Dockerfile
+    container_name: spendwise-backend
+    restart: unless-stopped
+    env_file:
+      - ./backend-node/.env
+    environment:
+      PORT: 3000
+      AI_SERVICE_URL: http://ai-service:8000
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - ai-service
+    networks:
+      - spendwise-network
+
+  ai-service:
+    build:
+      context: ./ai-service
+      dockerfile: Dockerfile
+    container_name: spendwise-ai
+    restart: unless-stopped
+    env_file:
+      - ./ai-service/.env
+    expose:
+      - "8000"
+    networks:
+      - spendwise-network
+
+networks:
+  spendwise-network:
+    driver: bridge

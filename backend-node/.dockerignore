@@ -1,0 +1,10 @@
+﻿node_modules
+.env
+.env.*
+!.env.example
+.neon
+generated
+coverage
+*.log
+.git
+.gitignore
