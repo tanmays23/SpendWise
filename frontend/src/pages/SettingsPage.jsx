@@ -1,5 +1,6 @@
-
-import { Link } from "react-router-dom";
+﻿
+import { Link, useNavigate } from "react-router-dom";
+import Sidebar from "../components/Sidebar";
 import {
   ArrowLeft,
   UserRound,
@@ -10,6 +11,12 @@ import {
 } from "lucide-react";
 
 function SettingsPage() {
+  const navigate = useNavigate();
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    navigate("/login", { replace: true });
+  };
   const user = (() => {
     try {
       return JSON.parse(localStorage.getItem("user") || "{}");
@@ -23,7 +30,9 @@ function SettingsPage() {
   const initial = name.charAt(0).toUpperCase();
 
   return (
-    <div className="min-h-screen bg-[#080F1E] px-5 py-8 text-white sm:px-8">
+    <div className="min-h-screen bg-[#080F1E] text-white">
+      <Sidebar onLogout={handleLogout} />
+      <main className="min-h-screen px-5 py-8 sm:px-8 lg:ml-64">
       <div className="mx-auto max-w-4xl">
         <Link
           to="/"
@@ -128,11 +137,13 @@ function SettingsPage() {
         </section>
 
         <p className="mt-8 text-center text-xs text-slate-600">
-          SpendWise · Your money, in focus.
+          SpendWise Â· Your money, in focus.
         </p>
       </div>
+      </main>
     </div>
   );
 }
 
 export default SettingsPage;
+

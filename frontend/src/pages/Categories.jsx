@@ -1,14 +1,8 @@
-
+﻿
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  LayoutDashboard,
-  ArrowLeftRight,
-  ChartNoAxesCombined,
-  Wallet,
   Tags,
-  Settings,
-  LogOut,
   Plus,
   Pencil,
   Trash2,
@@ -27,6 +21,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { apiRequest } from "../services/api";
+import Sidebar from "../components/Sidebar";
 
 const DEFAULT_ICONS = [
   Utensils,
@@ -37,14 +32,6 @@ const DEFAULT_ICONS = [
   Clapperboard,
   Heart,
   Tags,
-];
-
-const navigation = [
-  { label: "Overview", icon: LayoutDashboard, path: "/" },
-  { label: "Transactions", icon: ArrowLeftRight, path: "/transactions" },
-  { label: "Analytics", icon: ChartNoAxesCombined, path: "/analytics" },
-  { label: "Budgets", icon: Wallet, path: "/budgets" },
-  { label: "Categories", icon: Tags, path: "/categories" },
 ];
 
 function Categories() {
@@ -204,97 +191,7 @@ function Categories() {
 
   return (
     <div className="min-h-screen bg-[#080F1E] text-[#F1F5F9]">
-      {/* Sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col border-r border-white/[0.06] bg-[#0D1628] px-5 py-7 lg:flex">
-        <div className="mb-10 flex items-center gap-2 px-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#35D6A0] text-lg font-extrabold text-[#080F1E]">
-            S
-          </div>
-
-          <h1 className="font-heading text-2xl font-extrabold tracking-tight">
-            Spend<span className="text-[#35D6A0]">Wise.</span>
-          </h1>
-        </div>
-
-        <div className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">
-          Workspace
-        </div>
-
-        <nav className="space-y-1">
-          {navigation.map((item) => {
-            const Icon = item.icon;
-            const active = item.path === "/categories";
-
-            return (
-              <button
-                key={item.path}
-                onClick={() => navigate(item.path)}
-                className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-all ${
-                  active
-                    ? "border border-[#35D6A0]/10 bg-[#35D6A0]/10 text-[#35D6A0]"
-                    : "text-slate-400 hover:bg-white/[0.04] hover:text-white"
-                }`}
-              >
-                <Icon size={19} />
-                {item.label}
-
-                {active && (
-                  <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[#35D6A0]" />
-                )}
-              </button>
-            );
-          })}
-        </nav>
-
-        <div className="mt-10 mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">
-          Preferences
-        </div>
-
-        <button
-          onClick={() => navigate("/change-password")}
-          className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-400 transition hover:bg-white/[0.04] hover:text-white"
-        >
-          <Settings size={19} />
-          Settings
-        </button>
-
-        <div className="mt-auto">
-          <div className="mb-5 rounded-2xl border border-[#35D6A0]/10 bg-gradient-to-br from-[#35D6A0]/10 to-transparent p-4">
-            <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-[#35D6A0]/15 text-[#35D6A0]">
-              <ChartNoAxesCombined size={19} />
-            </div>
-
-            <p className="text-sm font-bold text-white">Smart insights</p>
-
-            <p className="mt-1 text-xs leading-relaxed text-slate-400">
-              Understand your spending habits and make smarter decisions.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3 border-t border-white/[0.06] pt-5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#35D6A0]/15 font-bold text-[#35D6A0]">
-              {userInitial}
-            </div>
-
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-white">
-                {user.name || "My Account"}
-              </p>
-
-              <p className="text-xs text-slate-500">Personal workspace</p>
-            </div>
-
-            <button
-              onClick={handleLogout}
-              title="Logout"
-              className="rounded-lg p-2 text-slate-500 transition hover:bg-red-400/10 hover:text-red-400"
-            >
-              <LogOut size={18} />
-            </button>
-          </div>
-        </div>
-      </aside>
-
+      <Sidebar onLogout={handleLogout} />
       {/* Main content */}
       <main className="min-h-screen lg:ml-64">
         {/* Top header */}
@@ -495,3 +392,6 @@ function Categories() {
 }
 
 export default Categories;
+
+
+

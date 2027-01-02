@@ -1,19 +1,10 @@
 
 import { useEffect, useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
-
+import { useNavigate } from "react-router-dom";
 import {
-  LayoutDashboard,
-  ArrowLeftRight,
-  ChartNoAxesCombined,
   BrainCircuit,
   Wallet,
-  Tags,
-  Settings,
-  CircleHelp,
   Sparkles,
-  LockKeyhole,
-  LogOut,
   RefreshCw,
   LoaderCircle,
   AlertTriangle,
@@ -25,126 +16,8 @@ import {
   WandSparkles,
 } from "lucide-react";
 
+import Sidebar from "../components/Sidebar";
 import { getSpendingInsights } from "../services/api";
-
-// Sidebar
-function Sidebar({ onLogout }) {
-  const navigate = useNavigate();
-  const location = useLocation();
-
-  const navigation = [
-    { label: "Overview", icon: LayoutDashboard, path: "/" },
-    { label: "Transactions", icon: ArrowLeftRight, path: "/transactions" },
-    { label: "Analytics", icon: ChartNoAxesCombined, path: "/analytics" },
-    { label: "AI Insights", icon: BrainCircuit, path: "/ai-insights" },
-    { label: "Budgets", icon: Wallet, path: "/budgets" },
-    { label: "Categories", icon: Tags, path: "/categories" },
-  ];
-
-  return (
-    <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col border-r border-white/[0.06] bg-[#0D1628] px-5 py-7 lg:flex">
-      <div className="mb-12 flex items-center gap-3 px-2">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#35D6A0] text-[#08131F]">
-          <Wallet size={21} strokeWidth={2.5} />
-        </div>
-
-        <div>
-          <h1 className="text-xl font-extrabold tracking-tight text-white">
-            SpendWise
-          </h1>
-          <p className="text-[10px] tracking-[0.2em] text-slate-500">
-            PERSONAL FINANCE
-          </p>
-        </div>
-      </div>
-
-      <p className="mb-4 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
-        Workspace
-      </p>
-
-      <nav className="space-y-1">
-        {navigation.map((item) => {
-          const Icon = item.icon;
-          const active = location.pathname === item.path;
-
-          return (
-            <button
-              key={item.label}
-              onClick={() => navigate(item.path)}
-              className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition ${
-                active
-                  ? "bg-[#35D6A0]/10 text-[#35D6A0]"
-                  : "text-slate-400 hover:bg-white/[0.04] hover:text-white"
-              }`}
-            >
-              <Icon size={19} />
-              {item.label}
-
-              {active && (
-                <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[#35D6A0]" />
-              )}
-            </button>
-          );
-        })}
-      </nav>
-
-      <div className="mt-10">
-        <p className="mb-4 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
-          Preferences
-        </p>
-
-        <button
-          onClick={() => navigate("/change-password")}
-          className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-400 transition hover:bg-white/[0.04] hover:text-white"
-        >
-          <Settings size={19} />
-          Settings
-          <LockKeyhole size={14} className="ml-auto" />
-        </button>
-
-        <button
-          disabled
-          className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-400 opacity-50"
-        >
-          <CircleHelp size={19} />
-          Help & Support
-        </button>
-      </div>
-
-      <div className="mt-auto rounded-2xl border border-[#35D6A0]/15 bg-gradient-to-br from-[#35D6A0]/10 to-transparent p-4">
-        <div className="mb-3 flex items-center gap-2 text-[#35D6A0]">
-          <Sparkles size={17} />
-          <span className="text-xs font-semibold">AI powered insights</span>
-        </div>
-
-        <p className="text-sm font-medium leading-6 text-slate-200">
-          Understand your spending habits and make smarter financial decisions.
-        </p>
-      </div>
-
-      <div className="mt-6 flex items-center gap-3 border-t border-white/[0.06] pt-5">
-        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-700 font-semibold text-white">
-          T
-        </div>
-
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-white">
-            My Account
-          </p>
-          <p className="text-xs text-slate-500">Personal workspace</p>
-        </div>
-
-        <button
-          onClick={onLogout}
-          title="Logout"
-          className="rounded-lg p-2 text-slate-500 transition hover:bg-white/[0.05] hover:text-red-400"
-        >
-          <LogOut size={18} />
-        </button>
-      </div>
-    </aside>
-  );
-}
 
 // Insight type styling
 function getInsightStyle(type) {
@@ -238,7 +111,7 @@ function AIInsights() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-    const loadInsights = async () => {
+  const loadInsights = async () => {
     try {
       const result = await getSpendingInsights();
       setInsights(result.data);
@@ -268,7 +141,7 @@ function AIInsights() {
     loadInsights();
   };
 
-    useEffect(() => {
+  useEffect(() => {
     let isActive = true;
 
     const loadInitialInsights = async () => {
@@ -308,7 +181,7 @@ function AIInsights() {
       isActive = false;
     };
   }, [navigate]);
-  
+
   const handleLogout = () => {
     localStorage.removeItem("token");
     navigate("/login", { replace: true });
@@ -515,13 +388,15 @@ function AIInsights() {
 
                     {insights.recommendations?.length > 0 ? (
                       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                        {insights.recommendations.map((recommendation, index) => (
-                          <RecommendationCard
-                            key={`${recommendation.title}-${index}`}
-                            recommendation={recommendation}
-                            index={index}
-                          />
-                        ))}
+                        {insights.recommendations.map(
+                          (recommendation, index) => (
+                            <RecommendationCard
+                              key={`${recommendation.title}-${index}`}
+                              recommendation={recommendation}
+                              index={index}
+                            />
+                          )
+                        )}
                       </div>
                     ) : (
                       <p className="rounded-xl border border-white/[0.06] bg-[#121E32] p-5 text-sm text-slate-400">

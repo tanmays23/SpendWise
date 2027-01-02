@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import Sidebar from "../components/Sidebar";
 import {
   ArrowLeft,
   Receipt,
@@ -59,7 +60,7 @@ function getExpenseDateKey(date) {
 }
 
 function formatDate(date) {
-  if (!date) return "—";
+  if (!date) return "â€”";
 
   const [year, month, day] = date.split("-");
 
@@ -76,6 +77,11 @@ function formatDate(date) {
 
 function Transactions() {
   const navigate = useNavigate();
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    navigate("/login", { replace: true });
+  };
 
   const [formData, setFormData] = useState(getEmptyForm);
   const [expenses, setExpenses] = useState([]);
@@ -519,7 +525,9 @@ function Transactions() {
   );
 
   return (
-    <div className="min-h-screen bg-background px-5 py-8 text-white md:px-10">
+    <div className="min-h-screen bg-background text-white">
+      <Sidebar onLogout={handleLogout} />
+      <main className="min-h-screen px-5 py-8 md:px-10 lg:ml-64">
       <div className="mx-auto max-w-7xl">
 
         <button
@@ -921,7 +929,7 @@ function Transactions() {
                   Lowest amount
                 </option>
                 <option value="title" className="bg-card">
-                  Title A–Z
+                  Title Aâ€“Z
                 </option>
               </select>
             </div>
@@ -966,7 +974,7 @@ function Transactions() {
 
               <div>
                 <label className="mb-2 block text-xs text-muted">
-                  Minimum amount (₹)
+                  Minimum amount (â‚¹)
                 </label>
 
                 <input
@@ -982,7 +990,7 @@ function Transactions() {
 
               <div>
                 <label className="mb-2 block text-xs text-muted">
-                  Maximum amount (₹)
+                  Maximum amount (â‚¹)
                 </label>
 
                 <input
@@ -1137,6 +1145,7 @@ function Transactions() {
           )}
         </section>
       </div>
+      </main>
     </div>
   );
 }

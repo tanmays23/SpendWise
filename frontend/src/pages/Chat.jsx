@@ -1,17 +1,8 @@
-
+﻿
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import Sidebar from "../components/Sidebar";
 import {
-  LayoutDashboard,
-  ArrowLeftRight,
-  ChartNoAxesCombined,
-  BrainCircuit,
-  Wallet,
-  Tags,
-  Settings,
-  CircleHelp,
-  Sparkles,
-  LogOut,
   MessageCircle,
   Plus,
   Send,
@@ -21,6 +12,7 @@ import {
   Bot,
   User,
   AlertCircle,
+  Sparkles,
 } from "lucide-react";
 
 import {
@@ -53,122 +45,6 @@ function formatThreadDate(date) {
     day: "numeric",
     month: "short",
   });
-}
-
-// Sidebar
-function Sidebar({ onLogout }) {
-  const navigate = useNavigate();
-  const location = useLocation();
-
-  const navigation = [
-    { label: "Overview", icon: LayoutDashboard, path: "/" },
-    { label: "Transactions", icon: ArrowLeftRight, path: "/transactions" },
-    { label: "Analytics", icon: ChartNoAxesCombined, path: "/analytics" },
-    { label: "AI Insights", icon: BrainCircuit, path: "/ai-insights" },
-    { label: "AI Assistant", icon: MessageCircle, path: "/ai-chat" },
-    { label: "Budgets", icon: Wallet, path: "/budgets" },
-    { label: "Categories", icon: Tags, path: "/categories" },
-  ];
-
-  return (
-    <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-white/[0.06] bg-[#0D1628] px-5 py-6 lg:flex">
-      <div className="mb-8 flex shrink-0 items-center gap-3 px-2">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#35D6A0] text-[#08131F]">
-          <Wallet size={21} strokeWidth={2.5} />
-        </div>
-
-        <div>
-          <h1 className="text-xl font-extrabold tracking-tight text-white">
-            SpendWise
-          </h1>
-          <p className="text-[10px] tracking-[0.2em] text-slate-500">
-            PERSONAL FINANCE
-          </p>
-        </div>
-      </div>
-
-      <div
-        className="min-h-0 flex-1 overflow-y-auto pr-2"
-        style={{
-          scrollbarWidth: "thin",
-          scrollbarColor: "#475569 transparent",
-        }}
-      >
-        <p className="mb-4 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
-          Workspace
-        </p>
-
-        <nav className="space-y-1">
-          {navigation.map((item) => {
-            const Icon = item.icon;
-            const active = location.pathname === item.path;
-
-            return (
-              <button
-                key={item.path}
-                onClick={() => navigate(item.path)}
-                className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition ${
-                  active
-                    ? "bg-[#35D6A0]/10 text-[#35D6A0]"
-                    : "text-slate-400 hover:bg-white/[0.04] hover:text-white"
-                }`}
-              >
-                <Icon size={19} />
-                {item.label}
-
-                {active && (
-                  <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[#35D6A0]" />
-                )}
-              </button>
-            );
-          })}
-        </nav>
-
-        <div className="mt-8 pb-4">
-          <p className="mb-4 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
-            Preferences
-          </p>
-
-          <button
-            onClick={() => navigate("/settings")}
-            className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-400 transition hover:bg-white/[0.04] hover:text-white"
-          >
-            <Settings size={19} />
-            Settings
-          </button>
-
-          <button
-            disabled
-            className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-400 opacity-50"
-          >
-            <CircleHelp size={19} />
-            Help & Support
-          </button>
-        </div>
-      </div>
-
-      <div className="mt-4 shrink-0 border-t border-white/[0.06] pt-5">
-        <div className="mb-5 rounded-2xl border border-[#35D6A0]/15 bg-[#35D6A0]/[0.06] p-4">
-          <div className="mb-2 flex items-center gap-2 text-[#35D6A0]">
-            <Sparkles size={17} />
-            <span className="text-xs font-semibold">AI Financial Assistant</span>
-          </div>
-
-          <p className="text-sm leading-6 text-slate-300">
-            Understand your money and make smarter financial decisions.
-          </p>
-        </div>
-
-        <button
-          onClick={onLogout}
-          className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm text-slate-400 transition hover:bg-red-500/10 hover:text-red-400"
-        >
-          <LogOut size={18} />
-          Sign out
-        </button>
-      </div>
-    </aside>
-  );
 }
 
 // Message bubble
@@ -685,3 +561,5 @@ export default function Chat({ onLogout: suppliedLogout }) {
     </div>
   );
 }
+
+
